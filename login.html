@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Login & Fee Payment – IEHE Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0f2a4a;
+      --gold:   #c8973a;
+      --gold-lt:#f0c872;
+      --cream:  #fdf8f0;
+      --white:  #ffffff;
+      --gray:   #6b7280;
+      --light:  #e8e0d5;
+      --danger: #c0392b;
+      --success:#1a7a4a;
+      --warn:   #d97706;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(15,42,74,.12);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: var(--navy);
+      color: var(--white);
+      padding: 18px 40px;
+      display: flex; align-items: center; gap: 18px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.3);
+    }
+    .logo-circle {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; color: var(--navy); flex-shrink:0;
+    }
+    .header-text h1 { font-family: 'Playfair Display', serif; font-size: 20px; }
+    .header-text p  { font-size: 12px; color: #aec3d8; margin-top: 2px; }
+
+    .banner {
+      width: 100%;
+      background: linear-gradient(135deg,#1a3f6b,#0f2a4a 60%,#1e4976);
+      padding: 36px 20px 28px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .banner::before {
+      content:''; position: absolute; inset:0;
+      background: repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(200,151,58,.04) 40px,rgba(200,151,58,.04) 80px);
+    }
+    .banner h2 { font-family:'Playfair Display',serif; font-size:26px; color:var(--white); position:relative; }
+    .banner p  { font-size:13px; color:#aec3d8; margin-top:5px; position:relative; }
+    .gold-line { width:60px; height:3px; background:var(--gold); margin:12px auto 0; border-radius:2px; }
+
+    /* ======= PAGES ======= */
+    .page { display:none; width:100%; max-width:680px; margin:32px 20px 48px; }
+    .page.active { display:block; }
+
+    /* ── Card shell ── */
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .card-header {
+      background: var(--navy); padding: 18px 28px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-header h3 { font-family:'Playfair Display',serif; font-size:17px; color:var(--white); }
+    .card-body { padding: 28px 28px 32px; }
+
+    /* ── Form inputs ── */
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:18px; }
+    label { font-size:12px; font-weight:600; color:var(--navy); text-transform:uppercase; letter-spacing:.5px; }
+    label .req { color:var(--gold); }
+    input, select {
+      width:100%; padding:11px 14px;
+      border:1.5px solid var(--light); border-radius:8px;
+      font-family:'DM Sans',sans-serif; font-size:14px; color:#1a1a2e;
+      background:#fafaf8; transition:border-color .2s, box-shadow .2s; outline:none;
+    }
+    input:focus, select:focus {
+      border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,151,58,.15); background:var(--white);
+    }
+    input.error { border-color:var(--danger); }
+    .err-msg { font-size:11px; color:var(--danger); min-height:14px; }
+
+    .pw-wrapper { position:relative; }
+    .pw-toggle {
+      position:absolute; right:12px; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer; color:var(--gray); font-size:16px;
+    }
+
+    .btn {
+      width:100%; padding:14px; border:none; border-radius:10px;
+      font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+      cursor:pointer; transition:transform .15s, box-shadow .2s;
+    }
+    .btn-primary { background:linear-gradient(135deg,var(--navy),#1a3f6b); color:var(--white); }
+    .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(15,42,74,.3); }
+    .btn-gold    { background:linear-gradient(135deg,var(--gold),#b8832a); color:var(--white); }
+    .btn-gold:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(200,151,58,.35); }
+    .btn-outline {
+      background:transparent; color:var(--navy);
+      border:2px solid var(--navy);
+    }
+    .btn-outline:hover { background:var(--navy); color:var(--white); }
+
+    /* ── Student Info Panel ── */
+    .info-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:12px 18px;
+      margin-bottom:22px;
+    }
+    .info-item { display:flex; flex-direction:column; gap:3px; }
+    .info-item .lbl { font-size:11px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:.5px; }
+    .info-item .val { font-size:14px; color:var(--navy); font-weight:500; }
+
+    /* ── Status Badge ── */
+    .badge {
+      display:inline-block; padding:4px 12px; border-radius:20px;
+      font-size:12px; font-weight:700; letter-spacing:.4px;
+    }
+    .badge-success { background:#d1fae5; color:#065f46; }
+    .badge-warn    { background:#fef3c7; color:#92400e; }
+    .badge-danger  { background:#fee2e2; color:#991b1b; }
+
+    /* ── Fee Table ── */
+    .fee-table { width:100%; border-collapse:collapse; margin:16px 0; font-size:13px; }
+    .fee-table th { background:var(--navy); color:var(--white); padding:10px 14px; text-align:left; font-weight:600; font-size:12px; }
+    .fee-table td { padding:9px 14px; border-bottom:1px solid var(--light); color:#374151; }
+    .fee-table tr:last-child td { border-bottom:none; }
+    .fee-table .total td { font-weight:700; color:var(--navy); background:#fdf8f0; }
+    .fee-table tr:hover:not(.total) td { background:#f9fafb; }
+
+    /* ── Medhavi Success Panel ── */
+    .success-panel {
+      background:linear-gradient(135deg,#d1fae5,#a7f3d0);
+      border:2px solid #34d399;
+      border-radius:12px; padding:28px; text-align:center;
+    }
+    .success-panel .icon { font-size:52px; margin-bottom:12px; }
+    .success-panel h3 { font-family:'Playfair Display',serif; font-size:22px; color:#064e3b; }
+    .success-panel p  { font-size:14px; color:#065f46; margin-top:8px; line-height:1.6; }
+
+    /* ── Payment Options ── */
+    .pay-options { display:flex; gap:14px; margin:20px 0; }
+    .pay-opt {
+      flex:1; padding:16px; border:2px solid var(--light); border-radius:10px;
+      background:#fafaf8; cursor:pointer; text-align:center; transition:all .2s;
+    }
+    .pay-opt:hover { border-color:var(--gold); }
+    .pay-opt.selected { border-color:var(--gold); background:linear-gradient(135deg,#fffbf0,#fff8e5); }
+    .pay-opt .opt-icon { font-size:28px; }
+    .pay-opt .opt-title { font-size:14px; font-weight:600; color:var(--navy); margin-top:6px; }
+    .pay-opt .opt-sub   { font-size:11px; color:var(--gray); margin-top:3px; }
+
+    /* ── Installment Timeline ── */
+    .timeline { margin:20px 0; }
+    .timeline-item {
+      display:flex; gap:14px; align-items:flex-start;
+      padding:14px; border:1px solid var(--light); border-radius:10px; margin-bottom:10px;
+      background:#fafaf8;
+    }
+    .tl-num {
+      width:32px; height:32px; border-radius:50%; background:var(--navy);
+      color:var(--white); font-weight:700; font-size:14px;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .tl-num.paid { background:var(--success); }
+    .tl-num.due  { background:var(--warn); }
+    .tl-info .title { font-weight:600; font-size:14px; color:var(--navy); }
+    .tl-info .sub   { font-size:12px; color:var(--gray); margin-top:2px; }
+
+    /* ── Payment Form ── */
+    .pay-form-section { margin-top:22px; }
+    .pay-form-section h4 { font-family:'Playfair Display',serif; font-size:16px; color:var(--navy); margin-bottom:14px; }
+
+    /* ── Separator ── */
+    .sep { border:none; border-top:1px dashed var(--light); margin:22px 0; }
+
+    /* ── Back link ── */
+    .back-link {
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:13px; color:var(--gold); font-weight:600;
+      cursor:pointer; margin-bottom:18px; text-decoration:none;
+    }
+    .back-link:hover { text-decoration:underline; }
+
+    /* ── Receipt ── */
+    .receipt {
+      background:#fafaf8; border:1px dashed var(--gold); border-radius:10px;
+      padding:20px; margin-top:20px;
+    }
+    .receipt h4 { font-family:'Playfair Display',serif; color:var(--navy); margin-bottom:12px; }
+    .receipt-row { display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px solid var(--light); }
+    .receipt-row:last-child { border:none; font-weight:700; color:var(--navy); }
+
+    /* ── Toast ── */
+    .toast {
+      position:fixed; bottom:30px; right:30px;
+      background:var(--navy); color:var(--white);
+      padding:14px 22px; border-radius:10px; font-size:14px; font-weight:500;
+      box-shadow:0 8px 24px rgba(0,0,0,.2);
+      transform:translateY(100px); opacity:0;
+      transition:all .35s cubic-bezier(.34,1.56,.64,1);
+      z-index:999; max-width:320px;
+    }
+    .toast.show  { transform:translateY(0); opacity:1; }
+    .toast.success { background:var(--success); }
+    .toast.fail    { background:var(--danger); }
+
+    .reg-link { text-align:center; font-size:13px; color:var(--gray); margin-top:16px; }
+    .reg-link a { color:var(--gold); font-weight:600; text-decoration:none; }
+    .reg-link a:hover { text-decoration:underline; }
+
+    @media(max-width:560px){
+      .info-grid { grid-template-columns:1fr; }
+      .pay-options { flex-direction:column; }
+      header { padding:14px 18px; }
+      .card-body { padding:20px 18px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-circle">IEH</div>
+  <div class="header-text">
+    <h1>Institute for Excellence in Higher Education</h1>
+    <p>Student Fee &amp; Examination Portal &nbsp;·&nbsp; Bhopal, Madhya Pradesh</p>
+  </div>
+</header>
+
+<div class="banner">
+  <h2 id="bannerTitle">Student Login</h2>
+  <p id="bannerSub">Sign in with your Enrolment Number, Date of Birth &amp; Password</p>
+  <div class="gold-line"></div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE 1 – LOGIN
+════════════════════════════════ -->
+<div class="page active" id="pageLogin">
+  <div class="card">
+    <div class="card-header"><h3>🔐 Student Login</h3></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label for="l-enrolment">Enrolment Number <span class="req">*</span></label>
+        <input type="text" id="l-enrolment" placeholder="e.g. IEHE2024001"/>
+        <div class="err-msg" id="err-l-enrolment"></div>
+      </div>
+      <div class="form-group">
+        <label for="l-dob">Date of Birth <span class="req">*</span></label>
+        <input type="date" id="l-dob"/>
+        <div class="err-msg" id="err-l-dob"></div>
+      </div>
+      <div class="form-group">
+        <label for="l-pw">Password <span class="req">*</span></label>
+        <div class="pw-wrapper">
+          <input type="password" id="l-pw" placeholder="Enter your password"/>
+          <button type="button" class="pw-toggle" onclick="togglePw('l-pw',this)">👁</button>
+        </div>
+        <div class="err-msg" id="err-l-pw"></div>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Login to Fee Portal →</button>
+      <div class="reg-link">New student? <a href="register.html">Register here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE 2 – FEE DASHBOARD
+════════════════════════════════ -->
+<div class="page" id="pageDashboard">
+  <a class="back-link" onclick="logout()">← Logout</a>
+  <div class="card">
+    <div class="card-header"><h3>🎓 Student Fee Dashboard</h3></div>
+    <div class="card-body">
+
+      <!-- Student info -->
+      <div class="info-grid" id="studentInfo"></div>
+      <hr class="sep"/>
+
+      <!-- Medhavi Banner -->
+      <div id="medhaviPanel" style="display:none">
+        <div class="success-panel">
+          <div class="icon">🏆</div>
+          <h3>Medhavi Scholarship – All Fees Cleared!</h3>
+          <p>Congratulations! As a <strong>Medhavi</strong> registered student, your entire examination fee has been waived.<br/>
+          You have <strong>no dues</strong> for this academic year.</p>
+        </div>
+        <br/>
+        <div id="feeTableContainer"></div>
+      </div>
+
+      <!-- General Fee Panel -->
+      <div id="generalPanel" style="display:none">
+        <div id="feeTableContainer2"></div>
+        <hr class="sep"/>
+
+        <!-- Already fully paid -->
+        <div id="paidPanel" style="display:none">
+          <div class="success-panel">
+            <div class="icon">✅</div>
+            <h3>Fee Fully Paid – No Dues!</h3>
+            <p>All examination fees have been successfully paid for this academic year.</p>
+          </div>
+          <div id="paidReceipts" style="margin-top:18px;"></div>
+        </div>
+
+        <!-- Payment section -->
+        <div id="payPanel">
+          <div id="installmentStatus"></div>
+          <div id="paymentOptions"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE 3 – PAY CONFIRMATION
+════════════════════════════════ -->
+<div class="page" id="pageConfirm">
+  <a class="back-link" onclick="goBack()">← Back to Dashboard</a>
+  <div class="card">
+    <div class="card-header"><h3>💳 Payment Confirmation</h3></div>
+    <div class="card-body" id="confirmBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────
+//  IEHE FEE STRUCTURE (approximate, based on public data)
+//  Components are common for UG students
+// ─────────────────────────────────────────
+const FEE_STRUCTURE = [
+  { head: 'Tuition Fee',              amount: 3500  },
+  { head: 'Examination Fee',          amount: 4500  },
+  { head: 'Library Fee',              amount: 1350  },
+  { head: 'Co-Curricular Activity',   amount: 1600  },
+  { head: 'Student Welfare Fee',      amount: 1182  },
+  { head: 'Development Fee',          amount: 2000  },
+  { head: 'Practical / Lab Fee',      amount:  800  },
+  { head: 'PD Fee',                   amount:  500  },
+  { head: 'Multidisciplinary Fee',    amount:  400  },
+];
+const TOTAL_FEE = FEE_STRUCTURE.reduce((s,r)=>s+r.amount, 0);
+const INSTALLMENT_LIMIT = 2;
+const INSTALLMENT_GAP_DAYS = 90;
+
+// ─────────────────────────────────────────
+let currentStudent = null;
+
+function getStudents() {
+  return JSON.parse(localStorage.getItem('iehe_students') || '{}');
+}
+function saveStudents(data) {
+  localStorage.setItem('iehe_students', JSON.stringify(data));
+}
+
+// ─────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=>{ t.className='toast'; }, 3500);
+}
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function fmt(n) {
+  return '₹' + Number(n).toLocaleString('en-IN');
+}
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ─────────────────────────────────────────
+// LOGIN
+// ─────────────────────────────────────────
+function doLogin() {
+  ['l-enrolment','l-dob','l-pw'].forEach(id => {
+    document.getElementById('err-'+id).textContent = '';
+    document.getElementById(id).classList.remove('error');
+  });
+
+  const enrolment = document.getElementById('l-enrolment').value.trim().toUpperCase();
+  const dob       = document.getElementById('l-dob').value;
+  const pw        = document.getElementById('l-pw').value;
+  let valid = true;
+
+  if (!enrolment) { document.getElementById('err-l-enrolment').textContent = 'Required.'; valid=false; }
+  if (!dob)       { document.getElementById('err-l-dob').textContent = 'Required.'; valid=false; }
+  if (!pw)        { document.getElementById('err-l-pw').textContent = 'Required.'; valid=false; }
+  if (!valid) return;
+
+  const students = getStudents();
+  const s = students[enrolment];
+
+  if (!s) {
+    document.getElementById('err-l-enrolment').textContent = 'Enrolment number not found.';
+    showToast('❌ Student not found.', 'fail');
+    return;
+  }
+  if (s.dob !== dob) {
+    document.getElementById('err-l-dob').textContent = 'Date of birth does not match.';
+    showToast('❌ Incorrect date of birth.', 'fail');
+    return;
+  }
+  if (s.password !== pw) {
+    document.getElementById('err-l-pw').textContent = 'Incorrect password.';
+    showToast('❌ Wrong password.', 'fail');
+    return;
+  }
+
+  currentStudent = enrolment;
+  document.getElementById('bannerTitle').textContent = 'Fee Payment Portal';
+  document.getElementById('bannerSub').textContent   = 'IEHE Examination Fee – Academic Year 2024–25';
+  showPage('pageDashboard');
+  renderDashboard();
+}
+
+function logout() {
+  currentStudent = null;
+  document.getElementById('bannerTitle').textContent = 'Student Login';
+  document.getElementById('bannerSub').textContent   = 'Sign in with your Enrolment Number, Date of Birth & Password';
+  ['l-enrolment','l-dob','l-pw'].forEach(id => document.getElementById(id).value = '');
+  showPage('pageLogin');
+}
+
+// ─────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────
+function renderDashboard() {
+  const students = getStudents();
+  const s = students[currentStudent];
+
+  // Student info
+  document.getElementById('studentInfo').innerHTML = `
+    <div class="info-item"><span class="lbl">Name</span><span class="val">${s.name}</span></div>
+    <div class="info-item"><span class="lbl">Enrolment No.</span><span class="val">${s.enrolment}</span></div>
+    <div class="info-item"><span class="lbl">Date of Birth</span><span class="val">${formatDate(s.dob)}</span></div>
+    <div class="info-item"><span class="lbl">Major Subject</span><span class="val">${s.major}</span></div>
+    <div class="info-item"><span class="lbl">Minor Subject</span><span class="val">${s.minor}</span></div>
+    <div class="info-item"><span class="lbl">Category</span><span class="val">
+      ${s.category === 'medhavi'
+        ? '<span class="badge badge-success">⭐ Medhavi</span>'
+        : '<span class="badge badge-warn">👤 Non-Medhavi</span>'}
+    </span></div>
+    <div class="info-item"><span class="lbl">Fee Status</span><span class="val">
+      ${s.feeStatus === 'cleared'
+        ? '<span class="badge badge-success">✅ No Dues</span>'
+        : s.feeStatus === 'paid'
+          ? '<span class="badge badge-success">✅ Fully Paid</span>'
+          : s.feeStatus === 'partial'
+            ? '<span class="badge badge-warn">⏳ Partially Paid</span>'
+            : '<span class="badge badge-danger">❌ Pending</span>'}
+    </span></div>
+  `;
+
+  if (s.category === 'medhavi') {
+    document.getElementById('medhaviPanel').style.display = 'block';
+    document.getElementById('generalPanel').style.display = 'none';
+    document.getElementById('feeTableContainer').innerHTML = buildFeeTable(true);
+  } else {
+    document.getElementById('medhaviPanel').style.display = 'none';
+    document.getElementById('generalPanel').style.display = 'block';
+    document.getElementById('feeTableContainer2').innerHTML = buildFeeTable(false);
+    renderPaySection(s);
+  }
+}
+
+function buildFeeTable(cleared) {
+  let rows = FEE_STRUCTURE.map(r =>
+    `<tr><td>${r.head}</td><td style="text-align:right">${fmt(r.amount)}</td></tr>`
+  ).join('');
+  return `
+    <h4 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:10px;">Fee Breakdown – 2024–25</h4>
+    <table class="fee-table">
+      <thead><tr><th>Fee Head</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        ${rows}
+        <tr class="total">
+          <td><strong>Total Annual Fee</strong></td>
+          <td style="text-align:right"><strong>${fmt(TOTAL_FEE)}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    ${cleared ? `<p style="font-size:12px;color:var(--success);font-weight:600;margin-top:6px;">✔ Full amount waived under Medhavi Scholarship.</p>` : ''}
+  `;
+}
+
+function renderPaySection(s) {
+  const installs = s.installments || [];
+  const paidTotal = installs.reduce((sum, i) => sum + i.amount, 0);
+  const remaining = TOTAL_FEE - paidTotal;
+
+  if (s.feeStatus === 'paid' || remaining <= 0) {
+    document.getElementById('paidPanel').style.display = 'block';
+    document.getElementById('payPanel').style.display = 'none';
+    // show receipts
+    let html = '<h4 style="font-family:\'Playfair Display\',serif;color:var(--navy);margin-bottom:12px;">Payment Receipts</h4>';
+    installs.forEach((inst, i) => {
+      html += `
+        <div class="receipt" style="margin-bottom:10px;">
+          <h4>Receipt #${i+1}</h4>
+          <div class="receipt-row"><span>Amount</span><span>${fmt(inst.amount)}</span></div>
+          <div class="receipt-row"><span>Date</span><span>${formatDate(inst.date)}</span></div>
+          <div class="receipt-row"><span>Mode</span><span>${inst.mode}</span></div>
+          <div class="receipt-row"><span>Txn ID</span><span>${inst.txnId}</span></div>
+        </div>`;
+    });
+    document.getElementById('paidReceipts').innerHTML = html;
+    return;
+  }
+
+  document.getElementById('paidPanel').style.display = 'none';
+  document.getElementById('payPanel').style.display = 'block';
+
+  // Installment status summary
+  let statusHtml = '';
+  if (installs.length > 0) {
+    statusHtml = `<div class="timeline">`;
+    installs.forEach((inst, i) => {
+      statusHtml += `
+        <div class="timeline-item">
+          <div class="tl-num paid">✓</div>
+          <div class="tl-info">
+            <div class="title">Installment ${i+1} Paid – ${fmt(inst.amount)}</div>
+            <div class="sub">Paid on ${formatDate(inst.date)} via ${inst.mode} &nbsp;|&nbsp; Txn: ${inst.txnId}</div>
+          </div>
+        </div>`;
+    });
+    if (installs.length < INSTALLMENT_LIMIT) {
+      const lastDate = new Date(installs[installs.length-1].date);
+      const dueDate  = new Date(lastDate.getTime() + INSTALLMENT_GAP_DAYS * 86400000);
+      statusHtml += `
+        <div class="timeline-item">
+          <div class="tl-num due">2</div>
+          <div class="tl-info">
+            <div class="title">Installment 2 – ${fmt(remaining)} (Due)</div>
+            <div class="sub">Must be paid by ${formatDate(dueDate.toISOString())} (within ${INSTALLMENT_GAP_DAYS} days)</div>
+          </div>
+        </div>`;
+    }
+    statusHtml += `</div>`;
+  }
+
+  // Can student pay another installment?
+  let canPay = true;
+  let payMessage = '';
+
+  if (installs.length >= INSTALLMENT_LIMIT) {
+    canPay = false;
+    payMessage = `<div class="badge badge-danger" style="display:block;text-align:center;padding:12px;">Maximum installments (${INSTALLMENT_LIMIT}) used. Please contact the accounts office.</div>`;
+  } else if (installs.length === 1) {
+    const lastDate = new Date(installs[0].date);
+    const now = new Date();
+    const daysDiff = (now - lastDate) / 86400000;
+    if (daysDiff > INSTALLMENT_GAP_DAYS) {
+      canPay = false;
+      payMessage = `<div class="badge badge-danger" style="display:block;text-align:center;padding:12px;">⚠ 90-day installment window has expired. Please contact the accounts office.</div>`;
+    }
+  }
+
+  const installNum = installs.length + 1;
+
+  let optionsHtml = '';
+  if (canPay) {
+    if (installs.length === 0) {
+      // First payment: can choose one-time or installment
+      optionsHtml = `
+        <h4 style="font-family:'Playfair Display',serif;color:var(--navy);margin:18px 0 10px;">Choose Payment Mode</h4>
+        <div class="pay-options">
+          <div class="pay-opt" id="opt-onetime" onclick="selectPayOpt('onetime')">
+            <div class="opt-icon">💰</div>
+            <div class="opt-title">One-Time Payment</div>
+            <div class="opt-sub">Pay full ${fmt(TOTAL_FEE)} now</div>
+          </div>
+          <div class="pay-opt" id="opt-install" onclick="selectPayOpt('install')">
+            <div class="opt-icon">📅</div>
+            <div class="opt-title">2 Installments</div>
+            <div class="opt-sub">Split across 2 payments<br/>within 90-day window</div>
+          </div>
+        </div>
+        <div id="payFormSection"></div>`;
+    } else {
+      // Second installment (must pay remaining)
+      optionsHtml = `
+        <div style="margin-top:12px;">
+          <p style="font-size:14px;color:var(--navy);font-weight:500;margin-bottom:16px;">
+            Pending amount: <strong>${fmt(remaining)}</strong> — Pay your 2nd and final installment below.
+          </p>
+          ${buildPayForm(remaining, 2, true)}
+        </div>`;
+    }
+  }
+
+  document.getElementById('installmentStatus').innerHTML = statusHtml;
+  document.getElementById('paymentOptions').innerHTML    = payMessage + optionsHtml;
+}
+
+let selectedOpt = '';
+function selectPayOpt(opt) {
+  selectedOpt = opt;
+  ['onetime','install'].forEach(o => {
+    document.getElementById('opt-'+o)?.classList.toggle('selected', o===opt);
+  });
+  const students = getStudents();
+  const s = students[currentStudent];
+  const paidTotal = (s.installments||[]).reduce((sum,i)=>sum+i.amount,0);
+  const remaining = TOTAL_FEE - paidTotal;
+
+  if (opt === 'onetime') {
+    document.getElementById('payFormSection').innerHTML = buildPayForm(remaining, 1, false);
+  } else {
+    const half1 = Math.ceil(remaining / 2);
+    document.getElementById('payFormSection').innerHTML = `
+      <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;color:#92400e;">
+        📌 Installment 1: <strong>${fmt(half1)}</strong> today &nbsp;|&nbsp; Installment 2: <strong>${fmt(remaining-half1)}</strong> within <strong>90 days</strong>
+      </div>
+      ${buildPayForm(half1, 1, true)}`;
+  }
+}
+
+function buildPayForm(amount, installNum, isInstallment) {
+  return `
+    <div class="pay-form-section">
+      <h4>💳 Payment Details — Installment ${installNum}</h4>
+      <div style="background:linear-gradient(135deg,var(--navy),#1a3f6b);color:white;border-radius:10px;padding:16px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;opacity:.8;">Amount to Pay</span>
+        <span style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;">${fmt(amount)}</span>
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="payMode">
+          <option value="">-- Select --</option>
+          <option>UPI</option>
+          <option>Net Banking</option>
+          <option>Credit Card</option>
+          <option>Debit Card</option>
+          <option>Demand Draft</option>
+          <option>Cash (Counter)</option>
+        </select>
+        <div class="err-msg" id="err-payMode"></div>
+      </div>
+      <div class="form-group">
+        <label>Transaction / Reference ID</label>
+        <input type="text" id="txnId" placeholder="e.g. UPI123456789"/>
+        <div class="err-msg" id="err-txnId"></div>
+      </div>
+      <button class="btn btn-gold" onclick="processPayment(${amount}, ${installNum}, ${isInstallment})">
+        🔒 Confirm &amp; Pay ${fmt(amount)}
+      </button>
+    </div>`;
+}
+
+function processPayment(amount, installNum, isInstallment) {
+  document.getElementById('err-payMode').textContent = '';
+  document.getElementById('err-txnId').textContent  = '';
+
+  const mode  = document.getElementById('payMode').value;
+  const txnId = document.getElementById('txnId').value.trim();
+  let valid = true;
+
+  if (!mode)  { document.getElementById('err-payMode').textContent = 'Select payment method.'; valid=false; }
+  if (!txnId) { document.getElementById('err-txnId').textContent  = 'Enter transaction ID.';  valid=false; }
+  if (!valid) return;
+
+  const students = getStudents();
+  const s = students[currentStudent];
+  if (!s.installments) s.installments = [];
+
+  const payment = {
+    amount, mode, txnId,
+    installmentNum: installNum,
+    date: new Date().toISOString()
+  };
+  s.installments.push(payment);
+
+  const paidTotal = s.installments.reduce((sum, i) => sum + i.amount, 0);
+  if (paidTotal >= TOTAL_FEE) {
+    s.feeStatus = 'paid';
+  } else {
+    s.feeStatus = 'partial';
+  }
+
+  students[currentStudent] = s;
+  saveStudents(students);
+  currentStudent = s.enrolment;
+
+  // Show confirmation page
+  showConfirmation(s, payment, paidTotal);
+}
+
+function showConfirmation(s, payment, paidTotal) {
+  const remaining = TOTAL_FEE - paidTotal;
+  document.getElementById('confirmBody').innerHTML = `
+    <div class="success-panel" style="margin-bottom:20px;">
+      <div class="icon">🎉</div>
+      <h3>Payment Successful!</h3>
+      <p>Your payment has been recorded. Please save this receipt for your records.</p>
+    </div>
+    <div class="receipt">
+      <h4>🧾 Payment Receipt</h4>
+      <div class="receipt-row"><span>Student Name</span><span>${s.name}</span></div>
+      <div class="receipt-row"><span>Enrolment No.</span><span>${s.enrolment}</span></div>
+      <div class="receipt-row"><span>Installment #</span><span>${payment.installmentNum}</span></div>
+      <div class="receipt-row"><span>Amount Paid</span><span>${fmt(payment.amount)}</span></div>
+      <div class="receipt-row"><span>Payment Mode</span><span>${payment.mode}</span></div>
+      <div class="receipt-row"><span>Transaction ID</span><span>${payment.txnId}</span></div>
+      <div class="receipt-row"><span>Date & Time</span><span>${new Date(payment.date).toLocaleString('en-IN')}</span></div>
+      <div class="receipt-row"><span>Total Paid so far</span><span>${fmt(paidTotal)}</span></div>
+      ${remaining > 0 ? `<div class="receipt-row"><span>Balance Remaining</span><span style="color:var(--warn)">${fmt(remaining)}</span></div>` : ''}
+      <div class="receipt-row"><span><strong>Fee Status</strong></span><span>${remaining <= 0 ? '✅ Fully Paid – No Dues' : '⏳ Partially Paid'}</span></div>
+    </div>
+    ${remaining > 0 ? `<p style="font-size:12px;color:var(--warn);margin-top:10px;text-align:center;">⚠ Remaining balance <strong>${fmt(remaining)}</strong> must be paid within <strong>90 days</strong>.</p>` : ''}
+    <div style="margin-top:18px;display:flex;gap:12px;">
+      <button class="btn btn-outline" onclick="printReceipt()">🖨 Print Receipt</button>
+      <button class="btn btn-primary" onclick="goBack()">← Back to Dashboard</button>
+    </div>`;
+  showPage('pageConfirm');
+  showToast('✅ Payment of ' + fmt(payment.amount) + ' confirmed!', 'success');
+}
+
+function goBack() {
+  document.getElementById('bannerTitle').textContent = 'Fee Payment Portal';
+  document.getElementById('bannerSub').textContent   = 'IEHE Examination Fee – Academic Year 2024–25';
+  showPage('pageDashboard');
+  renderDashboard();
+}
+
+function printReceipt() { window.print(); }
+</script>
+</body>
+</html>

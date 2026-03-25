@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Registration – IEHE Fee Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0f2a4a;
+      --gold:   #c8973a;
+      --gold-lt:#f0c872;
+      --cream:  #fdf8f0;
+      --white:  #ffffff;
+      --gray:   #6b7280;
+      --light:  #e8e0d5;
+      --danger: #c0392b;
+      --success:#1a7a4a;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(15,42,74,.12);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      background: var(--navy);
+      color: var(--white);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.3);
+    }
+    .logo-circle {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+    .header-text h1 { font-family: 'Playfair Display', serif; font-size: 20px; letter-spacing: .4px; }
+    .header-text p  { font-size: 12px; color: #aec3d8; margin-top: 2px; }
+
+    /* ── Banner Strip ── */
+    .banner {
+      width: 100%;
+      background: linear-gradient(135deg, #1a3f6b 0%, #0f2a4a 60%, #1e4976 100%);
+      padding: 40px 20px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg, transparent, transparent 40px,
+        rgba(200,151,58,.04) 40px, rgba(200,151,58,.04) 80px
+      );
+    }
+    .banner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; color: var(--white);
+      position: relative;
+    }
+    .banner p {
+      font-size: 13px; color: #aec3d8;
+      margin-top: 6px; position: relative;
+    }
+    .gold-line {
+      width: 60px; height: 3px;
+      background: var(--gold);
+      margin: 12px auto 0;
+      border-radius: 2px;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 700px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin: 32px 20px 48px;
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--navy);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header span {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--navy);
+    }
+    .card-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; color: var(--white); font-weight: 600;
+    }
+    .card-body { padding: 28px 28px 32px; }
+
+    /* ── Form Grid ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 22px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px; font-weight: 600;
+      color: var(--navy);
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    label .req { color: var(--gold); margin-left: 2px; }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--light);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: #1a1a2e;
+      background: #fafaf8;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,151,58,.15);
+      background: var(--white);
+    }
+    input.error, select.error { border-color: var(--danger); }
+    .err-msg { font-size: 11px; color: var(--danger); min-height: 14px; }
+
+    /* ── Category Selector ── */
+    .category-row {
+      display: flex; gap: 14px;
+    }
+    .cat-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid var(--light);
+      border-radius: 10px;
+      background: #fafaf8;
+      cursor: pointer;
+      text-align: center;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-btn input[type="radio"] { display: none; }
+    .cat-btn .cat-label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .cat-btn .cat-sub {
+      font-size: 11px;
+      color: var(--gray);
+      margin-top: 3px;
+    }
+    .cat-btn.selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg,#fffbf0,#fff8e5);
+      box-shadow: 0 0 0 3px rgba(200,151,58,.15);
+    }
+    .cat-btn.selected .cat-label { color: #8a6320; }
+
+    /* ── Password strength ── */
+    .pw-wrapper { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--gray); font-size: 16px;
+    }
+    .strength-bar {
+      height: 4px; border-radius: 2px; background: var(--light);
+      margin-top: 6px; overflow: hidden; display: none;
+    }
+    .strength-fill {
+      height: 100%; border-radius: 2px;
+      transition: width .3s, background .3s;
+    }
+    .strength-text { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px dashed var(--light);
+      margin: 24px 0;
+    }
+
+    /* ── Submit ── */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--navy), #1a3f6b);
+      color: var(--white);
+      border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      letter-spacing: .3px;
+      transition: transform .15s, box-shadow .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(15,42,74,.35);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 30px; right: 30px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all .35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--success); }
+    .toast.fail    { background: var(--danger); }
+
+    /* ── Login link ── */
+    .login-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--gray);
+      margin-top: 18px;
+    }
+    .login-link a {
+      color: var(--gold);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .login-link a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media(max-width:560px){
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .category-row { flex-direction: column; }
+      header { padding: 14px 18px; }
+      .card-body { padding: 20px 18px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo-circle">IEH</div>
+  <div class="header-text">
+    <h1>Institute for Excellence in Higher Education</h1>
+    <p>Student Fee &amp; Examination Portal &nbsp;·&nbsp; Bhopal, Madhya Pradesh</p>
+  </div>
+</header>
+
+<!-- Banner -->
+<div class="banner">
+  <h2>Student Registration</h2>
+  <p>Create your account to access the examination fee portal</p>
+  <div class="gold-line"></div>
+</div>
+
+<!-- Form Card -->
+<div class="card">
+  <div class="card-header">
+    <span>📋</span>
+    <h3>New Student Registration Form</h3>
+  </div>
+  <div class="card-body">
+    <form id="regForm" novalidate autocomplete="off">
+
+      <div class="form-grid">
+
+        <!-- 1. Name -->
+        <div class="form-group full">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <input type="text" id="name" placeholder="e.g. Priya Sharma" />
+          <div class="err-msg" id="err-name"></div>
+        </div>
+
+        <!-- 2. Enrolment Number -->
+        <div class="form-group">
+          <label for="enrolment">Enrolment Number <span class="req">*</span></label>
+          <input type="text" id="enrolment" placeholder="e.g. IEHE2024001" maxlength="15" />
+          <div class="err-msg" id="err-enrolment"></div>
+        </div>
+
+        <!-- 3. Date of Birth -->
+        <div class="form-group">
+          <label for="dob">Date of Birth <span class="req">*</span></label>
+          <input type="date" id="dob" max="" />
+          <div class="err-msg" id="err-dob"></div>
+        </div>
+
+        <!-- 4. Major Subject -->
+        <div class="form-group">
+          <label for="major">Major Subject <span class="req">*</span></label>
+          <select id="major">
+            <option value="">-- Select Major --</option>
+            <optgroup label="Science">
+              <option>Physics</option>
+              <option>Chemistry</option>
+              <option>Mathematics</option>
+              <option>Biology</option>
+              <option>Computer Science</option>
+              <option>Biotechnology</option>
+              <option>Forensic Science</option>
+              <option>Microbiology</option>
+            </optgroup>
+            <optgroup label="Commerce">
+              <option>Accountancy</option>
+              <option>Business Management</option>
+              <option>Economics</option>
+              <option>Statistics</option>
+            </optgroup>
+            <optgroup label="Arts">
+              <option>English</option>
+              <option>Hindi</option>
+              <option>History</option>
+              <option>Geography</option>
+              <option>Political Science</option>
+              <option>Sociology</option>
+              <option>Psychology</option>
+              <option>Philosophy</option>
+            </optgroup>
+          </select>
+          <div class="err-msg" id="err-major"></div>
+        </div>
+
+        <!-- 5. Minor Subject -->
+        <div class="form-group">
+          <label for="minor">Minor Subject <span class="req">*</span></label>
+          <select id="minor">
+            <option value="">-- Select Minor --</option>
+            <optgroup label="Science">
+              <option>Physics</option>
+              <option>Chemistry</option>
+              <option>Mathematics</option>
+              <option>Biology</option>
+              <option>Computer Science</option>
+              <option>Biotechnology</option>
+              <option>Environmental Science</option>
+            </optgroup>
+            <optgroup label="Commerce">
+              <option>Accountancy</option>
+              <option>Business Studies</option>
+              <option>Economics</option>
+              <option>Statistics</option>
+            </optgroup>
+            <optgroup label="Arts">
+              <option>English</option>
+              <option>Hindi</option>
+              <option>History</option>
+              <option>Geography</option>
+              <option>Political Science</option>
+              <option>Sociology</option>
+              <option>Drawing</option>
+            </optgroup>
+          </select>
+          <div class="err-msg" id="err-minor"></div>
+        </div>
+
+        <!-- 6. Password -->
+        <div class="form-group full">
+          <label for="password">Password <span class="req">*</span></label>
+          <div class="pw-wrapper">
+            <input type="password" id="password" placeholder="Create a strong password" oninput="checkStrength()" />
+            <button type="button" class="pw-toggle" onclick="togglePw('password',this)" title="Show/Hide">👁</button>
+          </div>
+          <div class="strength-bar" id="strengthBar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <div class="strength-text" id="strengthText"></div>
+          <div class="err-msg" id="err-password"></div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group full">
+          <label for="confirmPw">Confirm Password <span class="req">*</span></label>
+          <div class="pw-wrapper">
+            <input type="password" id="confirmPw" placeholder="Re-enter password" />
+            <button type="button" class="pw-toggle" onclick="togglePw('confirmPw',this)" title="Show/Hide">👁</button>
+          </div>
+          <div class="err-msg" id="err-confirmPw"></div>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <hr class="divider"/>
+
+      <!-- 7. Category -->
+      <div class="form-group full" style="margin-bottom:24px;">
+        <label>Category <span class="req">*</span></label>
+        <div class="category-row" id="catRow">
+          <label class="cat-btn" id="cat-medhavi" onclick="selectCategory('medhavi')">
+            <input type="radio" name="category" value="medhavi"/>
+            <span class="cat-label">⭐ Medhavi</span>
+            <span class="cat-sub">Merit scholarship – all fees waived</span>
+          </label>
+          <label class="cat-btn" id="cat-general" onclick="selectCategory('general')">
+            <input type="radio" name="category" value="general"/>
+            <span class="cat-label">👤 Non-Medhavi (General)</span>
+            <span class="cat-sub">Standard fee – one-time or installment</span>
+          </label>
+        </div>
+        <div class="err-msg" id="err-category"></div>
+      </div>
+
+      <button type="submit" class="btn-submit">
+        ✅ Register &amp; Proceed
+      </button>
+
+      <div class="login-link">
+        Already registered? <a href="login.html">Login to Fee Portal →</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // Set max DOB (today)
+  document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+
+  let selectedCategory = '';
+
+  function selectCategory(val) {
+    selectedCategory = val;
+    document.getElementById('cat-medhavi').classList.toggle('selected', val === 'medhavi');
+    document.getElementById('cat-general').classList.toggle('selected', val === 'general');
+    document.getElementById('err-category').textContent = '';
+  }
+
+  function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+    else                           { input.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  function checkStrength() {
+    const pw    = document.getElementById('password').value;
+    const bar   = document.getElementById('strengthBar');
+    const fill  = document.getElementById('strengthFill');
+    const text  = document.getElementById('strengthText');
+    bar.style.display = pw.length ? 'block' : 'none';
+    let score = 0;
+    if (pw.length >= 8)              score++;
+    if (/[A-Z]/.test(pw))           score++;
+    if (/[0-9]/.test(pw))           score++;
+    if (/[^A-Za-z0-9]/.test(pw))    score++;
+    const labels = ['','Weak','Fair','Good','Strong'];
+    const colors = ['','#e74c3c','#f39c12','#3498db','#27ae60'];
+    fill.style.width   = (score * 25) + '%';
+    fill.style.background = colors[score];
+    text.textContent   = score ? labels[score] : '';
+    text.style.color   = colors[score];
+  }
+
+  function setError(id, msg) {
+    const el = document.getElementById('err-' + id);
+    if (el) el.textContent = msg;
+    const input = document.getElementById(id);
+    if (input) input.classList.toggle('error', !!msg);
+  }
+  function clearErrors() {
+    ['name','enrolment','dob','major','minor','password','confirmPw','category']
+      .forEach(id => setError(id, ''));
+  }
+
+  function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => { t.className = 'toast'; }, 3500);
+  }
+
+  document.getElementById('regForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    clearErrors();
+    let valid = true;
+
+    const name       = document.getElementById('name').value.trim();
+    const enrolment  = document.getElementById('enrolment').value.trim();
+    const dob        = document.getElementById('dob').value;
+    const major      = document.getElementById('major').value;
+    const minor      = document.getElementById('minor').value;
+    const password   = document.getElementById('password').value;
+    const confirmPw  = document.getElementById('confirmPw').value;
+
+    if (!name) { setError('name', 'Full name is required.'); valid = false; }
+    else if (name.length < 3) { setError('name', 'Name must be at least 3 characters.'); valid = false; }
+
+    if (!enrolment) { setError('enrolment', 'Enrolment number is required.'); valid = false; }
+    else if (!/^[A-Za-z0-9]{5,15}$/.test(enrolment)) {
+      setError('enrolment', 'Enter a valid enrolment number (5–15 alphanumeric chars).'); valid = false;
+    }
+
+    if (!dob) { setError('dob', 'Date of birth is required.'); valid = false; }
+    else {
+      const age = (new Date() - new Date(dob)) / (365.25*24*3600*1000);
+      if (age < 15 || age > 60) { setError('dob', 'Please enter a valid date of birth.'); valid = false; }
+    }
+
+    if (!major) { setError('major', 'Please select a major subject.'); valid = false; }
+
+    if (!minor) { setError('minor', 'Please select a minor subject.'); valid = false; }
+    else if (minor === major) { setError('minor', 'Minor must differ from Major.'); valid = false; }
+
+    if (!password) { setError('password', 'Password is required.'); valid = false; }
+    else if (password.length < 8) { setError('password', 'Password must be at least 8 characters.'); valid = false; }
+
+    if (!confirmPw) { setError('confirmPw', 'Please confirm your password.'); valid = false; }
+    else if (password !== confirmPw) { setError('confirmPw', 'Passwords do not match.'); valid = false; }
+
+    if (!selectedCategory) { setError('category', 'Please select a category.'); valid = false; }
+
+    if (!valid) {
+      showToast('⚠️ Please fix the errors above.', 'fail');
+      return;
+    }
+
+    // Save to localStorage (acts as our in-browser "DB" for demo)
+    const students = JSON.parse(localStorage.getItem('iehe_students') || '{}');
+
+    if (students[enrolment.toUpperCase()]) {
+      setError('enrolment', 'This enrolment number is already registered.');
+      showToast('❌ Enrolment number already exists.', 'fail');
+      return;
+    }
+
+    students[enrolment.toUpperCase()] = {
+      name, enrolment: enrolment.toUpperCase(), dob, major, minor, password, category: selectedCategory,
+      feeStatus: selectedCategory === 'medhavi' ? 'cleared' : 'pending',
+      installments: [],
+      registeredOn: new Date().toISOString()
+    };
+
+    localStorage.setItem('iehe_students', JSON.stringify(students));
+    showToast('✅ Registration successful! Redirecting to login…', 'success');
+
+    setTimeout(() => { window.location.href = 'login.html'; }, 1800);
+  });
+</script>
+</body>
+</html>
